@@ -16,9 +16,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.6.0
-      - run: gradle build
-        working-directory: mc${{ matrix.mc }}
+      - name: build mod
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z"; done
+          file=$(find . -path "*mc${{ matrix.mc }}/build.gradle" | head -n 1)
+          if [ -z "$file" ]; then echo "Нет файлов мода. В репозитории лежит:"; find . -not -path "./.git/*"; exit 1; fi
+          gradle build -p "$(dirname "$file")"
       - uses: actions/upload-artifact@v4
         with:
           name: SakuraVisuals-${{ matrix.mc }}
-          path: mc${{ matrix.mc }}/build/libs/*.jar
+          path: "**/mc${{ matrix.mc }}/build/libs/*.jar"
