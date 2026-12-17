@@ -5,4 +5,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "sakuravisuals-1.21.1"
+rootProject.name = "sakuravisuals-26.3"
