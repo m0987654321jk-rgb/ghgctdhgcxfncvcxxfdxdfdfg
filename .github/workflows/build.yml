@@ -18,10 +18,13 @@ jobs:
           gradle-version: 9.6.0
       - name: build mod
         run: |
-          for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z"; done
-          file=$(find . -path "*mc${{ matrix.mc }}/build.gradle" | head -n 1)
-          if [ -z "$file" ]; then echo "Нет файлов мода. В репозитории лежит:"; find . -not -path "./.git/*"; exit 1; fi
-          gradle build -p "$(dirname "$file")"
+          i=0; mkdir -p unpacked
+          for z in *.zip; do [ -f "$z" ] && i=$((i+1)) && unzip -o -q "$z" -d "unpacked/$i"; done
+          best=$(find . -path "*mc${{ matrix.mc }}/build.gradle" | while read -r f; do
+            echo "$(sed -n 's/^version = "\(.*\)"/\1/p' "$f") $f"; done | sort -V | tail -n 1)
+          if [ -z "$best" ]; then echo "Нет файлов мода"; find . -not -path "./.git/*"; exit 1; fi
+          echo "Собираю версию: $best"
+          gradle build -p "$(dirname "${best#* }")"
       - uses: actions/upload-artifact@v4
         with:
           name: SakuraVisuals-${{ matrix.mc }}
