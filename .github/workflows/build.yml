@@ -21,7 +21,8 @@ jobs:
           i=0; mkdir -p unpacked
           for z in *.zip; do [ -f "$z" ] && i=$((i+1)) && unzip -o -q "$z" -d "unpacked/$i"; done
           best=$(find . -path "*mc${{ matrix.mc }}/build.gradle" | while read -r f; do
-            echo "$(sed -n 's/^version = "\(.*\)"/\1/p' "$f") $f"; done | sort -V | tail -n 1)
+            v=$(sed -n 's/^version = "\(.*\)"/\1/p' "$f")
+            [ -n "$v" ] && echo "$v $f"; done | sort -V | tail -n 1)
           if [ -z "$best" ]; then echo "Нет файлов мода"; find . -not -path "./.git/*"; exit 1; fi
           echo "Собираю версию: $best"
           dir="$(dirname "${best#* }")"
