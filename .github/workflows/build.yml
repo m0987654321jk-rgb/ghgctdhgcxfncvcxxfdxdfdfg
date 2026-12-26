@@ -24,8 +24,14 @@ jobs:
             echo "$(sed -n 's/^version = "\(.*\)"/\1/p' "$f") $f"; done | sort -V | tail -n 1)
           if [ -z "$best" ]; then echo "Нет файлов мода"; find . -not -path "./.git/*"; exit 1; fi
           echo "Собираю версию: $best"
-          gradle build -p "$(dirname "${best#* }")"
+          dir="$(dirname "${best#* }")"
+          gradle build -p "$dir"
+          echo "Найденные jar:"
+          ls -la "$dir/build/libs"
+          mkdir -p out
+          cp "$dir"/build/libs/*.jar out/
       - uses: actions/upload-artifact@v4
         with:
           name: SakuraVisuals-${{ matrix.mc }}
-          path: "**/mc${{ matrix.mc }}/build/libs/*.jar"
+          path: out/*.jar
+          if-no-files-found: error
